@@ -99,10 +99,12 @@ registerPage('teknis', {
     const r = await api('health', {}, { vers: false });
     const ms = Math.round(performance.now() - t0);
     const mismatch = r.success && r.data.contract !== API_CONTRACT;
+    // Alamat Apps Script sengaja tidak ditampilkan: halaman ini bisa dibuka tanpa login dan sering terlihat saat berbagi layar.
+    const apiInfo = '<div class="small muted">Alamat server: tersimpan · ' + (/\/exec\/?$/.test(CFG.API_URL.split('?')[0]) ? 'berakhiran /exec ✓' : 'tidak berakhiran /exec, periksa lagi isinya') + '</div>';
     box.innerHTML = r.success
       ? '<div class="banner ' + (r.data.ready ? 'green' : 'amber') + '"><div>' + ic(r.data.ready ? 'circle-check' : 'triangle-alert') + '</div><div><b>' + (r.data.ready ? 'Server siap' : 'Server terhubung, tapi setupAplikasi() belum dijalankan') + '</b><span>Versi ' + esc(r.data.v) + ' · kontrak ' + esc(r.data.contract) + ' · ' + ms + ' ms</span></div></div>' +
         (mismatch ? '<div class="banner red"><div>' + ic('circle-alert') + '</div><div><b>Versi backend tidak cocok</b><span>Frontend butuh kontrak ' + esc(API_CONTRACT) + ', server memakai ' + esc(r.data.contract || '-') + '. Perbarui kode .gs klien lalu Kelola penerapan → Versi baru.</span></div></div>' : '') +
-        '<div class="small muted" style="word-break:break-all">API: ' + esc(CFG.API_URL) + '</div>' + buildInfo
+        apiInfo + buildInfo
       : '<div class="banner red"><div>' + ic('circle-alert') + '</div><div><b>Server tidak bisa dihubungi</b><span>' + esc(r.message) + '</span></div></div><div class="small muted">Periksa: URL berakhiran /exec · akses "Anyone" · sudah Deploy versi terbaru.</div>' + buildInfo;
     if (Session.owner) {
       const s = await api('systemStatus', {}, { vers: false });
